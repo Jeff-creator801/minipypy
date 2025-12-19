@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Instant Games – каталог моментальных игр</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg:#ffffff;
+  --card:#f6f8fa;
+  --accent:#ff4d4f;
+  --text:#222;
+  --shadow:0 8px 20px -6px rgba(0,0,0,.08);
+  --tr:.35s cubic-bezier(.4,0,.2,1);
+  --radius:14px;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+  --font-mono:ui-monospace,SFMono-Regular,Consolas,Liberation Mono,Menlo,monospace
+}
+*{box-sizing:border-box;font-family:var(--font-sans)}
+body{margin:0;background:var(--bg);color:var(--text);scroll-behavior:smooth}
+header{position:sticky;top:0;z-index:10;background:var(--bg);box-shadow:var(--shadow);padding:.8rem 1.2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.logo{font-weight:800;font-size:clamp(1.2rem,1.1rem + .5vw,1.6rem);letter-spacing:-.5px}
+.btn{position:relative;border:none;background:var(--accent);color:#fff;padding:.55rem 1.1rem;border-radius:24px;font-size:clamp(.85rem,.8rem + .25vw,1rem);font-weight:600;cursor:pointer;transform:scale(1);transition:transform var(--tr);overflow:hidden}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);background-size:200% 100%;animation:shine 2s infinite}
+.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(.97)}
+.search{margin:1.2rem auto;max-width:clamp(300px,90vw,600px);display:flex;gap:.5rem;padding:0 1rem}
+.search input{flex:1;padding:.6rem 1rem;border:1px solid #ddd;border-radius:24px;font-size:clamp(1rem,.95rem + .25vw,1.25rem);outline:0;transition:border .2s}
+.search input:focus{border-color:var(--accent)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45vw,220px),1fr));gap:clamp(.8rem,2vw,1.2rem);padding:clamp(.8rem,2vw,1.2rem)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;display:flex;flex-direction:column;gap:.6rem;transform:translateY(30px);opacity:0;animation:fade-up .6s forwards}
+@keyframes fade-up{to{transform:none;opacity:1}}
+.card img{width:100%;height:clamp(100px,25vw,120px);object-fit:cover;border-radius:8px;transition:transform var(--tr)}
+.card:hover img{transform:scale(1.05)}
+.card h3{margin:0;font-size:clamp(1rem,.95rem + .25vw,1.25rem)}
+.card p{margin:0;font-size:clamp(.8rem,.75rem + .25vw,.95rem);opacity:.7}
+.stars{display:flex;gap:.15rem}
+.stars svg{width:clamp(16px,4vw,18px);height:clamp(16px,4vw,18px);fill:#ffc107;cursor:pointer;transition:transform var(--tr)}
+.stars svg.off{fill:#e0e0e0}
+.stars svg:hover{transform:scale(1.2)}
+.add-screen,.rate-screen{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity var(--tr)}
+.add-screen.show,.rate-screen.show{opacity:1;pointer-events:auto}
+.modal{background:var(--bg);border-radius:var(--radius);width:clamp(300px,90vw,480px);padding:clamp(1rem,3vw,1.5rem);display:flex;flex-direction:column;gap:1rem;transform:scale(.9);transition:transform var(--tr)}
+.add-screen.show .modal,.rate-screen.show .modal{transform:scale(1);animation:pop .3s}
+@keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+.modal h2{margin:0;font-size:clamp(1.1rem,1rem + .5vw,1.5rem)}
+.modal input,.modal textarea{width:100%;padding:.6rem;border:1px solid #ddd;border-radius:8px;font-size:clamp(.9rem,.85rem + .25vw,1rem);outline:0}
+.modal textarea{min-height:120px;resize:vertical;font-family:var(--font-mono)}
+.modal .row{display:flex;gap:.5rem}
+.modal .row button{flex:1}
+#coverPreview{width:100%;height:clamp(100px,25vw,120px);object-fit:cover;border-radius:8px;border:1px solid #ddd;margin-top:.5rem;display:none}
+.game-frame{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:30;animation:fade-up .3s}
+.close-game{position:fixed;top:1rem;right:1rem;z-index:31;background:var(--accent);color:#fff;border:none;padding:.5rem 1rem;border-radius:20px;font-size:clamp(.8rem,.75rem + .25vw,.9rem);cursor:pointer;box-shadow:var(--shadow)}
+.scroll-down{position:fixed;bottom:clamp(1rem,3vw,2rem);right:clamp(1rem,3vw,2rem);width:clamp(2.5rem,8vw,3rem);height:clamp(2.5rem,8vw,3rem);border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:clamp(1.2rem,4vw,1.5rem);cursor:pointer;box-shadow:var(--shadow);transition:transform var(--tr);z-index:15}
+.scroll-down:hover{transform:scale(1.1)}
+@media(max-width:600px){.logo{font-size:1.1rem}.btn{font-size:.8rem;padding:.45rem .9rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Instant Games</div>
+  <button class="btn" id="openBtn">Создать приложение</button>
+</header>
+
+<div class="search">
+  <input id="q" placeholder="Поиск игр…">
+</div>
+
+<main id="list"></main>
+
+<button class="scroll-down" id="scrollBtn" title="Прокрутить вниз">⬇</button>
+
+<!-- =========  МОДАЛЬНОЕ ОКНО СОЗДАНИЯ  ========= -->
+<div class="add-screen" id="add">
+  <div class="modal">
+    <h2>Новая игра</h2>
+    <input id="title" placeholder="Название">
+    <textarea id="desc" placeholder="Краткое описание"></textarea>
+    <label style="font-size:.9rem;opacity:.8">Обложка (jpg/png)</label>
+    <input id="coverInp" type="file" accept="image/*">
+    <img id="coverPreview" style="display:none">
+    <textarea id="html" placeholder="HTML"></textarea>
+    <textarea id="css" placeholder="CSS"></textarea>
+    <textarea id="js" placeholder="JavaScript"></textarea>
+    <div class="row">
+      <button class="btn" id="pubBtn">Опубликовать</button>
+      <button class="btn" style="background:#888" id="cancelBtn">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========  МОДАЛЬНОЕ ОКНО РЕЙТИНГА  ========= -->
+<div class="rate-screen" id="rate">
+  <div class="modal">
+    <h2>Оцените игру</h2>
+    <div class="stars" id="rateStars"></div>
+    <button class="btn" id="rateOk">Готово</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   0. УТИЛИТЫ
+   ========================================================= */
+const $  = s => document.querySelector(s);
+const LS = (k,v=null)=> v===null?JSON.parse(localStorage.getItem(k)||'[]'):localStorage.setItem(k,JSON.stringify(v));
+const scrollToBottom=()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+
+/* =========================================================
+   1. ДАННЫЕ
+   ========================================================= */
+let apps = LS('ig_apps');
+let idCounter = LS('ig_counter')||1;
+let lastPlayedId = null;
+function saveApps(){ LS('ig_apps',apps); LS('ig_counter',idCounter); }
+
+/* =========================================================
+   2. РЕНДЕР КАТАЛОГА + ПОИСК + ПРОКРУТКА
+   ========================================================= */
+function render(){
+  const q = $('#q').value.trim().toLowerCase();
+  const list = $('#list');
+  list.innerHTML='';
+  const filt = q ? apps.filter(g=>g.title.toLowerCase().includes(q)) : apps;
+  if(!filt.length){
+    list.innerHTML='<div style="margin:auto;text-align:center;opacity:.6">Пока нет игр.<br>Нажмите «Создать приложение» и станьте первым!</div>';
+    return;
+  }
+  filt.forEach((g,i)=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.style.animationDelay=(i*60)+'ms';
+    card.innerHTML=`
+      <img src="${g.cover||'https://via.placeholder.com/300x120?text=No+image'}" alt="">
+      <h3>${g.title}</h3>
+      <p>${g.desc||'Без описания'}</p>
+      <div class="stars">${stars(g.rate||0)}</div>
+      <button class="btn" onclick="play(${g.id})">Играть</button>`;
+    list.appendChild(card);
+  });
+  setTimeout(scrollToBottom,100);
+}
+render();
+$('#q').oninput=render;
+
+/* =========================================================
+   3. КНОПКА «ПРОКРУТИТЬ ВНИЗ»
+   ========================================================= */
+$('#scrollBtn').onclick=scrollToBottom;
+window.onscroll=()=>{
+  $('#scrollBtn').style.display=window.innerHeight+window.scrollY<document.body.offsetHeight-100?'block':'none';
+};
+
+/* =========================================================
+   4. ЗВЁЗДЫ
+   ========================================================= */
+function stars(n){
+  let s='';
+  for(let i=1;i<=5;i++) s+=`<svg class="${i>n?'off':''}" data-v="${i}"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+  return s;
+}
+
+/* =========================================================
+   5. МОДАЛЬНОЕ ОКНО СОЗДАНИЯ
+   ========================================================= */
+const addScr = $('#add');
+$('#openBtn').onclick  = ()=> addScr.classList.add('show');
+$('#cancelBtn').onclick= ()=> addScr.classList.remove('show');
+window.onclick=e=>{if(e.target===addScr)addScr.classList.remove('show');};
+
+/* =========  превью обложки (фикс)  ========= */
+$('#coverInp').onchange=e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    $('#coverPreview').src=ev.target.result;
+    $('#coverPreview').style.display='block';
+  };
+  reader.readAsDataURL(file);
+};
+
+/* =========================================================
+   6. ПУБЛИКАЦИЯ
+   ========================================================= */
+$('#pubBtn').onclick=()=>{
+  const title=$('#title').value.trim();
+  const desc =$('#desc').value.trim();
+  const html =$('#html').value;
+  const css  =$('#css').value;
+  const js   =$('#js').value;
+  const cover=$('#coverPreview').src;
+  if(!title){alert('Введите название');return;}
+
+  const code = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>${title}</title>
+<style>${css}</style>
+</head>
+<body>
+${html}
+<script>${js}<\/script>
+</body>
+</html>`;
+
+  const TOKEN = localStorage.getItem('gh_token');
+  const USER  = localStorage.getItem('gh_user');
+  const REPO  = localStorage.getItem('gh_repo');
+  if(TOKEN && USER && REPO){
+    const file = title.replace(/[^a-z0-9]/gi,'-').toLowerCase()+'.html';
+    const path = 'games/'+file;
+    fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${path}`,{
+      method:'PUT',
+      headers:{
+        'Accept':'application/vnd.github+json',
+        'Authorization':'token '+TOKEN,
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        message:`add game ${title}`,
+        content:btoa(unescape(encodeURIComponent(code))),
+        branch:'gh-pages'
+      })
+    }).then(r=>{
+      if(!r.ok){alert('Ошибка деплоя: '+r.status);return;}
+      const url = `https://${USER}.github.io/${REPO}/${path}`;
+      saveGame(url,cover);
+    });
+  }else{
+    const url = 'data:text/html;charset=utf-8,'+encodeURIComponent(code);
+    saveGame(url,cover);
+  }
+};
+
+function saveGame(url,cover){
+  const title=$('#title').value.trim();
+  const desc =$('#desc').value.trim();
+  apps.unshift({id:idCounter++,title,desc,rate:0,url,cover});
+  saveApps();
+  $('#title').value=$('#desc').value=$('#html').value=$('#css').value=$('#js').value='';
+  $('#coverInp').value='';
+  $('#coverPreview').style.display='none';
+  addScr.classList.remove('show');
+  render();
+}
+
+/* =========================================================
+   7. ЗАПУСК ИГРЫ
+   ========================================================= */
+window.play=id=>{
+  const g=apps.find(x=>x.id==id);
+  if(!g)return;
+  lastPlayedId=id;
+  const iframe=document.createElement('iframe');
+  iframe.className='game-frame';
+  iframe.src=g.url;
+  document.body.appendChild(iframe);
+  const closeBtn=document.createElement('button');
+  closeBtn.className='close-game';
+  closeBtn.textContent='Закрыть';
+  closeBtn.onclick=()=>{
+    iframe.remove();
+    closeBtn.remove();
+    showRate();
+  };
+  document.body.appendChild(closeBtn);
+};
+
+/* =========================================================
+   8. ОКНО РЕЙТИНГА
+   ========================================================= */
+const rateScr=$('#rate');
+function showRate(){
+  if(!lastPlayedId)return;
+  $('#rateStars').innerHTML=stars(0);
+  rateScr.classList.add('show');
+}
+$('#rateOk').onclick=()=>{
+  const n=$('#rateStars').querySelectorAll('svg:not(.off)').length;
+  if(n){
+    const g=apps.find(x=>x.id==lastPlayedId);
+    if(g)g.rate=n;
+    saveApps();
+    render();
+  }
+  rateScr.classList.remove('show');
+  lastPlayedId=null;
+};
+$('#rateStars').onclick=e=>{
+  if(e.target.tagName!=='svg')return;
+  const v=+e.target.dataset.v;
+  $('#rateStars').innerHTML=stars(v);
+};
+window.onclick=e=>{if(e.target===rateScr)rateScr.classList.remove('show');};
+</script>
+</body>
+</html>

@@ -39,14 +39,14 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45vw,220px),
 .stars svg:hover{transform:scale(1.2)}
 .add-screen,.rate-screen{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;opacity:0;pointer-events:none;transition:opacity var(--tr)}
 .add-screen.show,.rate-screen.show{opacity:1;pointer-events:auto}
-.modal{background:var(--bg);border-radius:var(--radius);width:clamp(300px,90vw,480px);padding:clamp(1rem,3vw,1.5rem);display:flex;flex-direction:column;gap:1rem;transform:scale(.9);transition:transform var(--tr)}
+.modal{background:var(--bg);border-radius:var(--radius);width:clamp(300px,90vw,480px);max-height:90vh;display:flex;flex-direction:column;gap:1rem;transform:scale(.9);transition:transform var(--tr)}
 .add-screen.show .modal,.rate-screen.show .modal{transform:scale(1);animation:pop .3s}
 @keyframes pop{0%{transform:scale(.9)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
-.modal h2{margin:0;font-size:clamp(1.1rem,1rem + .5vw,1.5rem)}
+.modal h2{margin:0;font-size:clamp(1.1rem,1rem + .5vw,1.5rem);flex-shrink:0}
+.modal-body{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:1rem;padding-right:.3rem}
 .modal input,.modal textarea{width:100%;padding:.6rem;border:1px solid #ddd;border-radius:8px;font-size:clamp(.9rem,.85rem + .25vw,1rem);outline:0}
 .modal textarea{min-height:120px;resize:vertical;font-family:var(--font-mono)}
-.modal .row{display:flex;gap:.5rem}
-.modal .row button{flex:1}
+.modal .row{display:flex;gap:.5rem;flex-shrink:0}
 #coverPreview{width:100%;height:clamp(100px,25vw,120px);object-fit:cover;border-radius:8px;border:1px solid #ddd;margin-top:.5rem;display:none}
 .game-frame{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:30;animation:fade-up .3s}
 .close-game{position:fixed;top:1rem;right:1rem;z-index:31;background:var(--accent);color:#fff;border:none;padding:.5rem 1rem;border-radius:20px;font-size:clamp(.8rem,.75rem + .25vw,.9rem);cursor:pointer;box-shadow:var(--shadow)}
@@ -74,14 +74,16 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45vw,220px),
 <div class="add-screen" id="add">
   <div class="modal">
     <h2>Новая игра</h2>
-    <input id="title" placeholder="Название">
-    <textarea id="desc" placeholder="Краткое описание"></textarea>
-    <label style="font-size:.9rem;opacity:.8">Обложка (jpg/png)</label>
-    <input id="coverInp" type="file" accept="image/*">
-    <img id="coverPreview" style="display:none">
-    <textarea id="html" placeholder="HTML"></textarea>
-    <textarea id="css" placeholder="CSS"></textarea>
-    <textarea id="js" placeholder="JavaScript"></textarea>
+    <div class="modal-body">
+      <input id="title" placeholder="Название">
+      <textarea id="desc" placeholder="Краткое описание"></textarea>
+      <label style="font-size:.9rem;opacity:.8">Обложка (jpg/png)</label>
+      <input id="coverInp" type="file" accept="image/*">
+      <img id="coverPreview" style="display:none">
+      <textarea id="html" placeholder="HTML"></textarea>
+      <textarea id="css" placeholder="CSS"></textarea>
+      <textarea id="js" placeholder="JavaScript"></textarea>
+    </div>
     <div class="row">
       <button class="btn" id="pubBtn">Опубликовать</button>
       <button class="btn" style="background:#888" id="cancelBtn">Отмена</button>

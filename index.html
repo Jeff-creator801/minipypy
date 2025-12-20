@@ -308,6 +308,25 @@
             background: rgba(255, 255, 255, 0.1);
         }
 
+        /* СПЕЦИАЛЬНЫЕ КОНТЕЙНЕРЫ ДЛЯ ПУСТЫХ ВКЛАДОК */
+        .empty-tab-message {
+            text-align: center;
+            padding: 60px 24px;
+            color: #666;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .empty-tab-message h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--fg);
+        }
+
+        .empty-tab-message p {
+            margin-bottom: 8px;
+        }
+
         /* РЕЗУЛЬТАТЫ */
         .results-container {
             width: 100%;
@@ -362,6 +381,81 @@
             font-size: 14px;
             color: #545454;
             line-height: 1.58;
+        }
+
+        /* СПЕЦИАЛЬНЫЕ СТИЛИ ДЛЯ РАЗНЫХ ВКЛАДОК */
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            padding: 16px 0;
+        }
+
+        .image-item {
+            aspect-ratio: 1;
+            background: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .image-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+            padding: 16px 0;
+        }
+
+        .video-item {
+            background: var(--bg);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+
+        .video-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 140px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .video-info {
+            padding: 12px;
+        }
+
+        .video-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--fg);
+        }
+
+        .video-meta {
+            font-size: 12px;
+            color: #666;
         }
 
         /* МОБИЛЬНАЯ АДАПТАЦИЯ */
@@ -421,6 +515,16 @@
 
             .result-desc {
                 font-size: 13px;
+            }
+
+            .images-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+                gap: 8px;
+            }
+
+            .videos-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
             }
         }
 
@@ -560,7 +664,7 @@
                 for (let i = event.resultIndex; i < event.results.length; i++) {
                     const transcript = event.results[i][0].transcript;
                     if (event.results[i].isFinal) {
-                        finalTranscript += transcript + ' ';
+                        finalTranscript = transcript; // Берём только последний финальный
                     } else {
                         interimTranscript += transcript;
                     }
@@ -615,7 +719,36 @@
         function showResults(query) {
             resultsContainer.innerHTML = '';
             
-            if (currentTab === 'images') {
+            // Проверяем пустые вкладки
+            if (currentTab === 'maps' || currentTab === 'news' || currentTab === 'shopping') {
+                const emptyMessage = document.createElement('div');
+                emptyMessage.className = 'empty-tab-message';
+                
+                let title = '';
+                let desc = '';
+                
+                switch(currentTab) {
+                    case 'maps':
+                        title = 'Карты';
+                        desc = 'Здесь будут карты и географические данные. Добавьте карты через админ-панель.';
+                        break;
+                    case 'news':
+                        title = 'Новости';
+                        desc = 'Здесь будут новости и статьи. Добавьте новости через админ-панель.';
+                        break;
+                    case 'shopping':
+                        title = 'Покупки';
+                        desc = 'Здесь будут товары и предложения. Добавьте товары через админ-панель.';
+                        break;
+                }
+                
+                emptyMessage.innerHTML = `
+                    <h3>${title}</h3>
+                    <p>${desc}</p>
+                    <p>Эта вкладка пока пуста, но вы можете добавить контент позже.</p>
+                `;
+                resultsContainer.appendChild(emptyMessage);
+            } else if (currentTab === 'images') {
                 const imagesGrid = document.createElement('div');
                 imagesGrid.className = 'images-grid';
                 
@@ -652,6 +785,7 @@
                 
                 resultsContainer.appendChild(videosGrid);
             } else {
+                // Обычные результаты поиска
                 const mockResults = [
                     {
                         title: `${query} — Википедия`,
@@ -698,6 +832,42 @@
             
             if (searchInput.value.trim()) {
                 showResults(searchInput.value.trim());
+            } else {
+                // Показываем пустые сообщения даже без запроса
+                if (tabName === 'maps' || tabName === 'news' || tabName === 'shopping') {
+                    resultsContainer.innerHTML = '';
+                    const emptyMessage = document.createElement('div');
+                    emptyMessage.className = 'empty-tab-message';
+                    
+                    let title = '';
+                    let desc = '';
+                    
+                    switch(tabName) {
+                        case 'maps':
+                            title = 'Карты';
+                            desc = 'Здесь будут карты и географические данные. Добавьте карты через админ-панель.';
+                            break;
+                        case 'news':
+                            title = 'Новости';
+                            desc = 'Здесь будут новости и статьи. Добавьте новости через админ-панель.';
+                            break;
+                        case 'shopping':
+                            title = 'Покупки';
+                            desc = 'Здесь будут товары и предложения. Добавьте товары через админ-панель.';
+                            break;
+                    }
+                    
+                    emptyMessage.innerHTML = `
+                        <h3>${title}</h3>
+                        <p>${desc}</p>
+                        <p>Эта вкладка пока пуста, но вы можете добавить контент позже.</p>
+                    `;
+                    resultsContainer.appendChild(emptyMessage);
+                    resultsContainer.classList.add('show');
+                } else {
+                    resultsContainer.classList.remove('show');
+                    resultsContainer.innerHTML = '';
+                }
             }
         }
 

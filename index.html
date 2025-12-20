@@ -44,64 +44,46 @@
             background: var(--gray-bg);
         }
 
-        /* ХЕДЕР */
-        .header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 16px 24px;
-            background: var(--bg);
-            z-index: 1000;
+        body.voice-mode {
+            overflow: hidden;
+        }
+
+        /* КОНТЕЙНЕР ДЛЯ ЛОГО И ПОИСКА */
+        .main-wrapper {
+            width: 100%;
+            max-width: 584px;
+            margin-top: 20vh;
+            padding: 0 24px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            gap: 32px;
             transition: var(--transition);
-            box-shadow: none;
         }
 
-        .header.search-mode {
-            background: var(--bg);
-            box-shadow: 0 2px 10px var(--shadow);
-            justify-content: flex-start;
-            padding: 12px 24px;
+        .main-wrapper.search-mode {
+            margin-top: 120px;
+            gap: 24px;
         }
 
+        /* ЛОГОТИП */
         .logo {
-            font-size: 72px;
+            font-size: 120px;
             font-weight: 800;
             background: linear-gradient(90deg, var(--accent), var(--accent-light));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -2px;
+            letter-spacing: -4px;
             transition: var(--transition);
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            text-align: center;
         }
 
-        .header.search-mode .logo {
+        .search-mode .logo {
             font-size: 32px;
-            position: static;
-            transform: none;
-            margin-right: 20px;
+            letter-spacing: -1px;
         }
 
         /* ПОИСКОВАЯ ФОРМА */
-        .search-container {
-            position: relative;
-            width: 100%;
-            max-width: 584px;
-            margin-top: 200px;
-            transition: var(--transition);
-        }
-
-        .search-container.search-mode {
-            margin-top: 0;
-            max-width: 632px;
-        }
-
         .search-box {
             width: 100%;
             position: relative;
@@ -154,21 +136,46 @@
             background: rgba(0, 0, 0, 0.05);
         }
 
-        .mic-btn.recording {
-            animation: pulse 1.2s infinite;
+        /* ВКЛАДКИ */
+        .tabs {
+            display: none;
+            justify-content: flex-start;
+            gap: 24px;
+            width: 100%;
+            padding: 0 24px;
+            animation: fadeIn 0.6s ease-out;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(26, 115, 232, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); }
+        .tabs.show {
+            display: flex;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #5f6368;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--accent);
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
         }
 
         /* КНОПКИ ПОД ПОИСКОМ */
         .search-buttons {
             display: flex;
             gap: 12px;
-            margin-top: 24px;
             justify-content: center;
             transition: var(--transition);
         }
@@ -191,6 +198,114 @@
             background: #f8f9fa;
             border-color: #dadce0;
             color: #202124;
+        }
+
+        /* ОВЕРЛЕЙ ГОЛОСОВОГО ВВОДА */
+        .voice-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+
+        .voice-overlay.show {
+            display: flex;
+            animation: fadeInOverlay 0.3s ease-out;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .voice-container {
+            text-align: center;
+            color: white;
+        }
+
+        .voice-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voice-circle.listening {
+            animation: pulseVoice 1.5s infinite;
+        }
+
+        .voice-circle.speaking {
+            animation: waveAnimation 1s infinite;
+        }
+
+        @keyframes pulseVoice {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes waveAnimation {
+            0% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.7);
+            }
+            50% { 
+                transform: scale(1.2);
+                box-shadow: 0 0 0 20px rgba(26, 115, 232, 0);
+            }
+            100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(26, 115, 232, 0);
+            }
+        }
+
+        .voice-icon {
+            font-size: 48px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .voice-text {
+            font-size: 18px;
+            margin-bottom: 12px;
+            min-height: 24px;
+        }
+
+        .voice-hint {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .voice-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .voice-close:hover {
+            background: rgba(255, 255, 255, 0.1);
         }
 
         /* РЕЗУЛЬТАТЫ */
@@ -251,30 +366,18 @@
 
         /* МОБИЛЬНАЯ АДАПТАЦИЯ */
         @media (max-width: 600px) {
-            .header {
-                padding: 12px 16px;
-            }
-
-            .header.search-mode {
-                padding: 8px 16px;
+            .main-wrapper {
+                padding: 0 16px;
+                margin-top: 15vh;
             }
 
             .logo {
-                font-size: 48px;
+                font-size: 80px;
+                letter-spacing: -2px;
             }
 
-            .header.search-mode .logo {
+            .search-mode .logo {
                 font-size: 24px;
-                margin-right: 12px;
-            }
-
-            .search-container {
-                margin-top: 150px;
-                padding: 0 16px;
-            }
-
-            .search-container.search-mode {
-                padding: 0;
             }
 
             .search-input {
@@ -282,15 +385,26 @@
                 padding: 12px 16px;
             }
 
-            .search-buttons {
-                margin-top: 16px;
+            .tabs {
+                padding: 0 16px;
             }
 
-            .search-btn {
+            .tab {
                 font-size: 13px;
-                padding: 0 12px;
-                height: 34px;
-                line-height: 34px;
+                padding: 6px 12px;
+            }
+
+            .voice-circle {
+                width: 100px;
+                height: 100px;
+            }
+
+            .voice-icon {
+                font-size: 40px;
+            }
+
+            .voice-text {
+                font-size: 16px;
             }
 
             .results-container {
@@ -317,19 +431,39 @@
     </style>
 </head>
 <body>
-    <header class="header" id="header">
+    <div class="main-wrapper" id="mainWrapper">
         <div class="logo">GBA</div>
-    </header>
-
-    <div class="search-container" id="searchContainer">
+        
         <form class="search-box" id="searchForm">
             <span class="search-icon">🔍</span>
             <input type="text" class="search-input" id="searchInput" placeholder="Что ищем?" autocomplete="off">
             <button type="button" class="mic-btn" id="micBtn" title="Голосовой поиск">🎤</button>
         </form>
+        
+        <div class="tabs" id="tabs">
+            <div class="tab active" data-tab="all">Все</div>
+            <div class="tab" data-tab="images">Картинки</div>
+            <div class="tab" data-tab="videos">Видео</div>
+            <div class="tab" data-tab="maps">Карты</div>
+            <div class="tab" data-tab="news">Новости</div>
+            <div class="tab" data-tab="shopping">Покупки</div>
+        </div>
+        
         <div class="search-buttons" id="searchButtons">
             <button type="submit" class="search-btn" id="searchBtn">Поиск в GBA</button>
             <button type="button" class="search-btn" id="luckyBtn">Мне повезёт!</button>
+        </div>
+    </div>
+
+    <!-- ОВЕРЛЕЙ ГОЛОСОВОГО ВВОДА -->
+    <div class="voice-overlay" id="voiceOverlay">
+        <button class="voice-close" id="voiceClose">✕</button>
+        <div class="voice-container">
+            <div class="voice-circle" id="voiceCircle">
+                <div class="voice-icon">🎤</div>
+            </div>
+            <div class="voice-text" id="voiceText"></div>
+            <div class="voice-hint">Говорите, я слушаю...</div>
         </div>
     </div>
 
@@ -339,8 +473,7 @@
 
     <script>
         // ЭЛЕМЕНТЫ
-        const header = document.getElementById('header');
-        const searchContainer = document.getElementById('searchContainer');
+        const mainWrapper = document.getElementById('mainWrapper');
         const searchForm = document.getElementById('searchForm');
         const searchInput = document.getElementById('searchInput');
         const searchBtn = document.getElementById('searchBtn');
@@ -348,71 +481,224 @@
         const micBtn = document.getElementById('micBtn');
         const resultsContainer = document.getElementById('resultsContainer');
         const searchButtons = document.getElementById('searchButtons');
+        const tabs = document.getElementById('tabs');
+        const voiceOverlay = document.getElementById('voiceOverlay');
+        const voiceCircle = document.getElementById('voiceCircle');
+        const voiceText = document.getElementById('voiceText');
+        const voiceClose = document.getElementById('voiceClose');
 
         // СОСТОЯНИЕ
         let isSearchMode = false;
+        let currentTab = 'all';
+        let recognition = null;
+        let silenceTimer = null;
+        let finalTranscript = '';
 
         // ФУНКЦИИ
         function enterSearchMode() {
             if (isSearchMode) return;
             isSearchMode = true;
-            document.body.classList.add('search-mode');
-            header.classList.add('search-mode');
-            searchContainer.classList.add('search-mode');
+            mainWrapper.classList.add('search-mode');
             searchButtons.classList.add('hidden');
+            tabs.classList.add('show');
         }
 
         function exitSearchMode() {
             if (!isSearchMode) return;
             isSearchMode = false;
-            document.body.classList.remove('search-mode');
-            header.classList.remove('search-mode');
-            searchContainer.classList.remove('search-mode');
+            mainWrapper.classList.remove('search-mode');
             searchButtons.classList.remove('hidden');
+            tabs.classList.remove('show');
             resultsContainer.classList.remove('show');
             resultsContainer.innerHTML = '';
             searchInput.value = '';
             searchInput.blur();
+            currentTab = 'all';
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector('[data-tab="all"]').classList.add('active');
+        }
+
+        function showVoiceOverlay() {
+            document.body.classList.add('voice-mode');
+            voiceOverlay.classList.add('show');
+            voiceText.textContent = '';
+            voiceCircle.classList.add('listening');
+            finalTranscript = '';
+        }
+
+        function hideVoiceOverlay() {
+            document.body.classList.remove('voice-mode');
+            voiceOverlay.classList.remove('show');
+            voiceCircle.classList.remove('listening', 'speaking');
+            if (silenceTimer) {
+                clearTimeout(silenceTimer);
+                silenceTimer = null;
+            }
+        }
+
+        function startVoiceSearch() {
+            if (!('webkitSpeechRecognition' in window)) {
+                alert('Ваш браузер не поддерживает голосовой ввод');
+                return;
+            }
+
+            showVoiceOverlay();
+
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'ru-RU';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+            recognition.continuous = true;
+
+            recognition.onstart = () => {
+                console.log('Распознавание началось');
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                // Показываем текст
+                const displayText = finalTranscript + interimTranscript;
+                voiceText.textContent = displayText.trim();
+
+                // Анимация при говорении
+                if (interimTranscript || finalTranscript) {
+                    voiceCircle.classList.remove('listening');
+                    voiceCircle.classList.add('speaking');
+                } else {
+                    voiceCircle.classList.remove('speaking');
+                    voiceCircle.classList.add('listening');
+                }
+
+                // Сброс таймера тишины
+                if (silenceTimer) {
+                    clearTimeout(silenceTimer);
+                }
+
+                // Устанавливаем новый таймер на 2 секунды тишины
+                silenceTimer = setTimeout(() => {
+                    if (finalTranscript.trim()) {
+                        console.log('Тишина detected, завершаем поиск');
+                        recognition.stop();
+                    }
+                }, 2000);
+            };
+
+            recognition.onend = () => {
+                console.log('Распознавание завершено');
+                hideVoiceOverlay();
+                
+                if (finalTranscript.trim()) {
+                    searchInput.value = finalTranscript.trim();
+                    enterSearchMode();
+                    showResults(finalTranscript.trim());
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.log('Ошибка распознавания:', event.error);
+                hideVoiceOverlay();
+            };
+
+            recognition.start();
         }
 
         function showResults(query) {
             resultsContainer.innerHTML = '';
             
-            // Заглушка результатов
-            const mockResults = [
-                {
-                    title: `${query} — Википедия`,
-                    url: 'https://ru.wikipedia.org/wiki/' + encodeURIComponent(query),
-                    desc: `Статья о ${query} в свободной энциклопедии.`
-                },
-                {
-                    title: `${query} — последние новости`,
-                    url: 'https://news.example.com/' + encodeURIComponent(query),
-                    desc: `Свежие новости и статьи по теме ${query}.`
-                },
-                {
-                    title: `${query} — купить на Маркете`,
-                    url: 'https://market.example.com/search?text=' + encodeURIComponent(query),
-                    desc: `Широкий выбор товаров по запросу ${query}.`
+            if (currentTab === 'images') {
+                const imagesGrid = document.createElement('div');
+                imagesGrid.className = 'images-grid';
+                
+                for (let i = 1; i <= 12; i++) {
+                    const imageItem = document.createElement('div');
+                    imageItem.className = 'image-item';
+                    imageItem.textContent = `Изображение ${i}`;
+                    imageItem.addEventListener('click', () => {
+                        alert(`Открываем изображение ${i} для запроса "${query}"`);
+                    });
+                    imagesGrid.appendChild(imageItem);
                 }
-            ];
+                
+                resultsContainer.appendChild(imagesGrid);
+            } else if (currentTab === 'videos') {
+                const videosGrid = document.createElement('div');
+                videosGrid.className = 'videos-grid';
+                
+                for (let i = 1; i <= 6; i++) {
+                    const videoItem = document.createElement('div');
+                    videoItem.className = 'video-item';
+                    videoItem.innerHTML = `
+                        <div class="video-thumbnail">Видео ${i}</div>
+                        <div class="video-info">
+                            <div class="video-title">${query} — Видео ${i}</div>
+                            <div class="video-meta">1${i} тыс. просмотров • 2 дня назад</div>
+                        </div>
+                    `;
+                    videoItem.addEventListener('click', () => {
+                        alert(`Открываем видео ${i} для запроса "${query}"`);
+                    });
+                    videosGrid.appendChild(videoItem);
+                }
+                
+                resultsContainer.appendChild(videosGrid);
+            } else {
+                const mockResults = [
+                    {
+                        title: `${query} — Википедия`,
+                        url: 'https://ru.wikipedia.org/wiki/' + encodeURIComponent(query),
+                        desc: `Статья о ${query} в свободной энциклопедии.`
+                    },
+                    {
+                        title: `${query} — последние новости`,
+                        url: 'https://news.example.com/' + encodeURIComponent(query),
+                        desc: `Свежие новости и статьи по теме ${query}.`
+                    },
+                    {
+                        title: `${query} — купить на Маркете`,
+                        url: 'https://market.example.com/search?text=' + encodeURIComponent(query),
+                        desc: `Широкий выбор товаров по запросу ${query}.`
+                    }
+                ];
 
-            mockResults.forEach((result, index) => {
-                const resultItem = document.createElement('div');
-                resultItem.className = 'result-item';
-                resultItem.style.animationDelay = `${index * 0.1}s`;
-                resultItem.innerHTML = `
-                    <div class="result-title">${result.title}</div>
-                    <div class="result-url">${result.url}</div>
-                    <div class="result-desc">${result.desc}</div>
-                `;
-                resultItem.addEventListener('click', () => {
-                    window.open(result.url, '_blank');
+                mockResults.forEach((result, index) => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.style.animationDelay = `${index * 0.1}s`;
+                    resultItem.innerHTML = `
+                        <div class="result-title">${result.title}</div>
+                        <div class="result-url">${result.url}</div>
+                        <div class="result-desc">${result.desc}</div>
+                    `;
+                    resultItem.addEventListener('click', () => {
+                        window.open(result.url, '_blank');
+                    });
+                    resultsContainer.appendChild(resultItem);
                 });
-                resultsContainer.appendChild(resultItem);
-            });
+            }
 
             resultsContainer.classList.add('show');
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            console.log('Переключена вкладка на:', tabName);
+            
+            if (searchInput.value.trim()) {
+                showResults(searchInput.value.trim());
+            }
         }
 
         // ОБРАБОТЧИКИ
@@ -455,40 +741,28 @@
             window.open(`https://ru.wikipedia.org/wiki/Special:Random`, '_blank');
         });
 
-        // ГОЛОСОВОЙ ВВОД
         micBtn.addEventListener('click', () => {
-            if (!('webkitSpeechRecognition' in window)) {
-                alert('Ваш браузер не поддерживает голосовой ввод');
-                return;
+            startVoiceSearch();
+        });
+
+        voiceClose.addEventListener('click', () => {
+            if (recognition) {
+                recognition.stop();
             }
+            hideVoiceOverlay();
+        });
 
-            const recognition = new webkitSpeechRecognition();
-            recognition.lang = 'ru-RU';
-            recognition.interimResults = false;
-            recognition.maxAlternatives = 1;
-
-            micBtn.classList.add('recording');
-            recognition.start();
-
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                searchInput.value = transcript;
-                enterSearchMode();
-                showResults(transcript);
-            };
-
-            recognition.onerror = () => {
-                micBtn.classList.remove('recording');
-            };
-
-            recognition.onend = () => {
-                micBtn.classList.remove('recording');
-            };
+        // ОБРАБОТЧИКИ ВКЛАДОК
+        tabs.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tab')) {
+                const tabName = e.target.dataset.tab;
+                switchTab(tabName);
+            }
         });
 
         // КЛИК ВНЕ ПОЛЯ ПОИСКА
         document.addEventListener('click', (e) => {
-            if (!searchContainer.contains(e.target) && !resultsContainer.contains(e.target)) {
+            if (!mainWrapper.contains(e.target) && !resultsContainer.contains(e.target) && !voiceOverlay.contains(e.target)) {
                 if (!searchInput.value.trim()) {
                     exitSearchMode();
                 }
@@ -498,7 +772,14 @@
         // ESC ДЛЯ ВЫХОДА
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                exitSearchMode();
+                if (voiceOverlay.classList.contains('show')) {
+                    if (recognition) {
+                        recognition.stop();
+                    }
+                    hideVoiceOverlay();
+                } else {
+                    exitSearchMode();
+                }
             }
         });
     </script>

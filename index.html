@@ -2,123 +2,104 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GBA — Поиск без границ</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GBA — Поиск</title>
     <style>
         :root {
             --bg: #ffffff;
-            --fg: #111111;
-            --accent: #0066ff;
-            --accent-light: #4d94ff;
-            --shadow: rgba(0, 102, 255, 0.15);
+            --fg: #202124;
+            --accent: #1a73e8;
+            --accent-light: #4285f4;
+            --shadow: rgba(0, 0, 0, 0.08);
             --radius: 24px;
-            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gray-bg: #f8f9fa;
+            --gray-border: #dadce0;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Segoe UI', Roboto, arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            touch-action: manipulation;
         }
 
         body {
             background: var(--bg);
             color: var(--fg);
-            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 24px;
-            overflow-x: hidden;
-            transition: var(--transition);
+            transition: background 0.3s ease;
         }
 
-        header {
+        body.search-mode {
+            background: var(--gray-bg);
+        }
+
+        /* ХЕДЕР */
+        .header {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             padding: 16px 24px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            background: var(--bg);
             z-index: 1000;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            animation: slideDown 0.6s ease-out;
+            justify-content: center;
             transition: var(--transition);
+            box-shadow: none;
         }
 
-        header.search-active {
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        }
-
-        @keyframes slideDown {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
+        .header.search-mode {
+            background: var(--bg);
+            box-shadow: 0 2px 10px var(--shadow);
+            justify-content: flex-start;
+            padding: 12px 24px;
         }
 
         .logo {
-            font-size: 28px;
+            font-size: 72px;
             font-weight: 800;
             background: linear-gradient(90deg, var(--accent), var(--accent-light));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -1px;
-            cursor: pointer;
+            letter-spacing: -2px;
             transition: var(--transition);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
         }
 
-        .logo:hover {
-            transform: scale(1.05);
+        .header.search-mode .logo {
+            font-size: 32px;
+            position: static;
+            transform: none;
+            margin-right: 20px;
         }
 
-        .main-container {
+        /* ПОИСКОВАЯ ФОРМА */
+        .search-container {
+            position: relative;
             width: 100%;
-            max-width: 680px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 36px;
-            animation: fadeIn 1s ease-out;
+            max-width: 584px;
+            margin-top: 200px;
             transition: var(--transition);
         }
 
-        .main-container.search-active {
-            margin-top: 80px;
-            gap: 24px;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        h1 {
-            font-size: 48px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: -1.5px;
-            background: linear-gradient(90deg, var(--fg) 70%, var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: fadeIn 1.2s ease-out;
-            transition: var(--transition);
+        .search-container.search-mode {
+            margin-top: 0;
+            max-width: 632px;
         }
 
         .search-box {
@@ -127,337 +108,397 @@
             display: flex;
             align-items: center;
             background: var(--bg);
+            border: 1px solid var(--gray-border);
             border-radius: var(--radius);
-            box-shadow: 0 8px 32px var(--shadow);
+            box-shadow: 0 1px 6px var(--shadow);
             transition: var(--transition);
         }
 
         .search-box:focus-within {
-            box-shadow: 0 12px 48px var(--shadow);
-            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-color: transparent;
         }
 
-        input[type="text"] {
+        .search-input {
             flex: 1;
             border: none;
             outline: none;
-            padding: 22px 28px;
-            font-size: 18px;
-            border-radius: var(--radius);
+            padding: 16px 24px;
+            font-size: 16px;
             background: transparent;
             color: var(--fg);
             transition: var(--transition);
         }
 
-        input::placeholder {
-            color: #888;
+        .search-icon {
+            padding: 0 16px;
+            color: #9aa0a6;
+            font-size: 18px;
         }
 
-        button {
-            border: none;
-            outline: none;
-            background: linear-gradient(90deg, var(--accent), var(--accent-light));
-            color: #fff;
-            padding: 14px 28px;
-            margin: 6px;
-            border-radius: calc(var(--radius) - 6px);
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: var(--transition);
-            box-shadow: 0 4px 16px rgba(0, 102, 255, 0.25);
-        }
-
-        button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 24px rgba(0, 102, 255, 0.35);
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .mic {
+        .mic-btn {
             background: none;
-            box-shadow: none;
-            color: var(--accent);
+            border: none;
             padding: 12px;
-            margin: 0;
+            margin: 4px;
             border-radius: 50%;
+            cursor: pointer;
+            color: var(--accent);
+            transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: var(--transition);
         }
 
-        .mic:hover {
-            background: rgba(0, 102, 255, 0.08);
-            transform: scale(1.1);
+        .mic-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
         }
 
-        .mic.active {
+        .mic-btn.recording {
             animation: pulse 1.2s infinite;
         }
 
         @keyframes pulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(0, 102, 255, 0.4);
-            }
-            70% {
-                box-shadow: 0 0 0 12px rgba(0, 102, 255, 0);
-            }
-            100% {
-                box-shadow: 0 0 0 0 rgba(0, 102, 255, 0);
-            }
+            0% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(26, 115, 232, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); }
         }
 
-        .tabs {
-            display: none;
+        /* КНОПКИ ПОД ПОИСКОМ */
+        .search-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
             justify-content: center;
-            gap: 24px;
-            margin-top: 16px;
-            animation: fadeIn 0.6s ease-out;
+            transition: var(--transition);
         }
 
-        .tabs.show {
-            display: flex;
-        }
-
-        .tab {
-            padding: 8px 16px;
+        .search-btn {
+            background: #f8f9fa;
+            border: 1px solid #f8f9fa;
+            border-radius: 4px;
+            color: #3c4043;
             font-size: 14px;
-            font-weight: 500;
-            color: #666;
+            padding: 0 16px;
+            height: 36px;
+            line-height: 36px;
             cursor: pointer;
-            border-bottom: 2px solid transparent;
             transition: var(--transition);
         }
 
-        .tab:hover {
-            color: var(--accent);
+        .search-btn:hover {
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+            background: #f8f9fa;
+            border-color: #dadce0;
+            color: #202124;
         }
 
-        .tab.active {
-            color: var(--accent);
-            border-bottom-color: var(--accent);
-        }
-
-        .results {
+        /* РЕЗУЛЬТАТЫ */
+        .results-container {
             width: 100%;
+            max-width: 632px;
+            margin-top: 20px;
+            padding: 0 24px;
             display: none;
-            flex-direction: column;
-            gap: 20px;
-            animation: fadeIn 0.6s ease-out;
         }
 
-        .results.show {
-            display: flex;
+        .results-container.show {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
         }
 
-        .result-card {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: var(--radius);
-            padding: 20px 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            transition: var(--transition);
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-item {
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px var(--shadow);
             cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
         }
 
-        .result-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px var(--shadow);
-            border-color: var(--accent-light);
+        .result-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            border-color: var(--gray-border);
+            transform: translateY(-2px);
         }
 
         .result-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--accent);
+            font-size: 18px;
+            color: #1a0dab;
+            text-decoration: none;
+            margin-bottom: 4px;
+            font-weight: 400;
         }
 
         .result-url {
             font-size: 14px;
-            color: #555;
+            color: #006621;
+            margin-bottom: 4px;
         }
 
         .result-desc {
-            font-size: 15px;
-            color: #333;
-            line-height: 1.5;
+            font-size: 14px;
+            color: #545454;
+            line-height: 1.58;
         }
 
-        footer {
-            margin-top: 64px;
-            font-size: 13px;
-            color: #777;
-            text-align: center;
-            animation: fadeIn 1.8s ease-out;
-            transition: var(--transition);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
+        /* МОБИЛЬНАЯ АДАПТАЦИЯ */
         @media (max-width: 600px) {
-            h1 {
-                font-size: 36px;
+            .header {
+                padding: 12px 16px;
             }
 
-            input[type="text"] {
-                font-size: 16px;
-                padding: 18px 20px;
+            .header.search-mode {
+                padding: 8px 16px;
             }
 
-            button {
-                padding: 12px 20px;
-                font-size: 14px;
+            .logo {
+                font-size: 48px;
             }
 
-            .result-card {
-                padding: 16px 20px;
+            .header.search-mode .logo {
+                font-size: 24px;
+                margin-right: 12px;
             }
 
-            .tabs {
-                gap: 16px;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+            .search-container {
+                margin-top: 150px;
                 padding: 0 16px;
             }
 
-            .tab {
-                white-space: nowrap;
+            .search-container.search-mode {
+                padding: 0;
             }
+
+            .search-input {
+                font-size: 16px;
+                padding: 12px 16px;
+            }
+
+            .search-buttons {
+                margin-top: 16px;
+            }
+
+            .search-btn {
+                font-size: 13px;
+                padding: 0 12px;
+                height: 34px;
+                line-height: 34px;
+            }
+
+            .results-container {
+                padding: 0 16px;
+            }
+
+            .result-item {
+                padding: 12px 16px;
+            }
+
+            .result-title {
+                font-size: 16px;
+            }
+
+            .result-desc {
+                font-size: 13px;
+            }
+        }
+
+        /* СКРЫТИЕ ЭЛЕМЕНТОВ */
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
 <body>
-    <header id="header">
+    <header class="header" id="header">
         <div class="logo">GBA</div>
     </header>
 
-    <main class="main-container" id="mainContainer">
-        <h1 id="mainTitle">Найдёт всё. Даже то, что прячется.</h1>
-
+    <div class="search-container" id="searchContainer">
         <form class="search-box" id="searchForm">
-            <input type="text" id="query" placeholder="Что ищем?" autocomplete="off" />
-            <button type="button" class="mic" id="micBtn" title="Голосовой поиск">🎤</button>
-            <button type="submit">Поиск</button>
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Что ищем?" autocomplete="off">
+            <button type="button" class="mic-btn" id="micBtn" title="Голосовой поиск">🎤</button>
         </form>
-
-        <div class="tabs" id="tabs">
-            <div class="tab active" data-tab="all">Все</div>
-            <div class="tab" data-tab="images">Картинки</div>
-            <div class="tab" data-tab="videos">Видео</div>
-            <div class="tab" data-tab="maps">Карты</div>
-            <div class="tab" data-tab="news">Новости</div>
-            <div class="tab" data-tab="shopping">Покупки</div>
+        <div class="search-buttons" id="searchButtons">
+            <button type="submit" class="search-btn" id="searchBtn">Поиск в GBA</button>
+            <button type="button" class="search-btn" id="luckyBtn">Мне повезёт!</button>
         </div>
+    </div>
 
-        <section class="results" id="results"></section>
-    </main>
-
-    <footer id="footer">© 2025 GBA — поиск, который не следит. Только находит.</footer>
+    <div class="results-container" id="resultsContainer">
+        <!-- Результаты будут добавлены сюда -->
+    </div>
 
     <script>
-        const form = document.getElementById('searchForm');
-        const input = document.getElementById('query');
-        const micBtn = document.getElementById('micBtn');
-        const results = document.getElementById('results');
-        const mainContainer = document.getElementById('mainContainer');
-        const mainTitle = document.getElementById('mainTitle');
-        const tabs = document.getElementById('tabs');
+        // ЭЛЕМЕНТЫ
         const header = document.getElementById('header');
-        const footer = document.getElementById('footer');
+        const searchContainer = document.getElementById('searchContainer');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const luckyBtn = document.getElementById('luckyBtn');
+        const micBtn = document.getElementById('micBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const searchButtons = document.getElementById('searchButtons');
 
-        let isSearchActive = false;
+        // СОСТОЯНИЕ
+        let isSearchMode = false;
 
-        // Функция активации поиска (анимация как у Google)
-        function activateSearch() {
-            if (!isSearchActive) {
-                isSearchActive = true;
-                mainContainer.classList.add('search-active');
-                header.classList.add('search-active');
-                mainTitle.classList.add('hidden');
-                footer.style.display = 'none';
-                tabs.classList.add('show');
-            }
+        // ФУНКЦИИ
+        function enterSearchMode() {
+            if (isSearchMode) return;
+            isSearchMode = true;
+            document.body.classList.add('search-mode');
+            header.classList.add('search-mode');
+            searchContainer.classList.add('search-mode');
+            searchButtons.classList.add('hidden');
         }
 
-        // Поиск
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const q = input.value.trim();
-            if (!q) return;
+        function exitSearchMode() {
+            if (!isSearchMode) return;
+            isSearchMode = false;
+            document.body.classList.remove('search-mode');
+            header.classList.remove('search-mode');
+            searchContainer.classList.remove('search-mode');
+            searchButtons.classList.remove('hidden');
+            resultsContainer.classList.remove('show');
+            resultsContainer.innerHTML = '';
+            searchInput.value = '';
+            searchInput.blur();
+        }
 
-            activateSearch();
-            results.classList.add('show');
-            results.innerHTML = '<div class="result-card"><div class="result-title">Ищем...</div></div>';
+        function showResults(query) {
+            resultsContainer.innerHTML = '';
+            
+            // Заглушка результатов
+            const mockResults = [
+                {
+                    title: `${query} — Википедия`,
+                    url: 'https://ru.wikipedia.org/wiki/' + encodeURIComponent(query),
+                    desc: `Статья о ${query} в свободной энциклопедии.`
+                },
+                {
+                    title: `${query} — последние новости`,
+                    url: 'https://news.example.com/' + encodeURIComponent(query),
+                    desc: `Свежие новости и статьи по теме ${query}.`
+                },
+                {
+                    title: `${query} — купить на Маркете`,
+                    url: 'https://market.example.com/search?text=' + encodeURIComponent(query),
+                    desc: `Широкий выбор товаров по запросу ${query}.`
+                }
+            ];
 
-            // Заглушка: замени на запрос к своему API
-            setTimeout(() => {
-                results.innerHTML = `
-                    <div class="result-card">
-                        <div class="result-title">Пример результата для "${q}"</div>
-                        <div class="result-url">https://example.com</div>
-                        <div class="result-desc">Здесь будет описание найденного сайта, включая поддомены и контент.</div>
-                    </div>
-                    <div class="result-card">
-                        <div class="result-title">Ещё один результат</div>
-                        <div class="result-url">https://another-site.com</div>
-                        <div class="result-desc">Описание второго сайта с упоминанием "${q}".</div>
-                    </div>
+            mockResults.forEach((result, index) => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.style.animationDelay = `${index * 0.1}s`;
+                resultItem.innerHTML = `
+                    <div class="result-title">${result.title}</div>
+                    <div class="result-url">${result.url}</div>
+                    <div class="result-desc">${result.desc}</div>
                 `;
-            }, 600);
-        });
+                resultItem.addEventListener('click', () => {
+                    window.open(result.url, '_blank');
+                });
+                resultsContainer.appendChild(resultItem);
+            });
 
-        // Обработка вкладок
-        tabs.addEventListener('click', (e) => {
-            if (e.target.classList.contains('tab')) {
-                document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-                e.target.classList.add('active');
-                
-                // Здесь можно добавить логику для разных типов поиска
-                const tabType = e.target.dataset.tab;
-                console.log('Выбрана вкладка:', tabType);
+            resultsContainer.classList.add('show');
+        }
+
+        // ОБРАБОТЧИКИ
+        searchInput.addEventListener('focus', () => {
+            if (searchInput.value.trim()) {
+                enterSearchMode();
             }
         });
 
-        // Голосовой ввод
+        searchInput.addEventListener('input', () => {
+            if (searchInput.value.trim()) {
+                enterSearchMode();
+            } else {
+                exitSearchMode();
+            }
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const query = searchInput.value.trim();
+                if (query) {
+                    enterSearchMode();
+                    showResults(query);
+                }
+            }
+        });
+
+        searchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const query = searchInput.value.trim();
+            if (query) {
+                enterSearchMode();
+                showResults(query);
+            }
+        });
+
+        luckyBtn.addEventListener('click', () => {
+            const query = searchInput.value.trim() || 'случайный факт';
+            window.open(`https://ru.wikipedia.org/wiki/Special:Random`, '_blank');
+        });
+
+        // ГОЛОСОВОЙ ВВОД
         micBtn.addEventListener('click', () => {
-            if (!('webkitSpeechRecognition' in window)) return alert('Браузер не поддерживает распознавание речи.');
+            if (!('webkitSpeechRecognition' in window)) {
+                alert('Ваш браузер не поддерживает голосовой ввод');
+                return;
+            }
+
             const recognition = new webkitSpeechRecognition();
             recognition.lang = 'ru-RU';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
-            micBtn.classList.add('active');
+
+            micBtn.classList.add('recording');
             recognition.start();
-            recognition.onresult = (e) => {
-                input.value = e.results[0][0].transcript;
-                input.focus();
-                activateSearch();
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                searchInput.value = transcript;
+                enterSearchMode();
+                showResults(transcript);
             };
-            recognition.onend = () => micBtn.classList.remove('active');
+
+            recognition.onerror = () => {
+                micBtn.classList.remove('recording');
+            };
+
+            recognition.onend = () => {
+                micBtn.classList.remove('recording');
+            };
         });
 
-        // Активация поиска при фокусе на поле ввода
-        input.addEventListener('focus', () => {
-            if (input.value.trim()) {
-                activateSearch();
+        // КЛИК ВНЕ ПОЛЯ ПОИСКА
+        document.addEventListener('click', (e) => {
+            if (!searchContainer.contains(e.target) && !resultsContainer.contains(e.target)) {
+                if (!searchInput.value.trim()) {
+                    exitSearchMode();
+                }
             }
         });
 
-        // Активация поиска при вводе текста
-        input.addEventListener('input', () => {
-            if (input.value.trim()) {
-                activateSearch();
+        // ESC ДЛЯ ВЫХОДА
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                exitSearchMode();
             }
         });
     </script>
